@@ -1,6 +1,7 @@
-from math import isqrt
 from array import array
 from collections import Counter
+from math import isqrt
+
 import numpy as np
 
 
@@ -34,23 +35,21 @@ def is_palindrome(word):
     """Checks whether the given word is a palindrome. A palindrome is a word that reads the same
     forwards and backwards.
 
-    :param word: The word to be checked
+    :param word: A word to be checked
     :type word: str
     :return: True if the word is a palindrome, otherwise False
     :rtype: bool
     """
 
     copy_str = word[::-1]
-    if word == copy_str:
-        return True
-    return False
+    return word == copy_str
 
 
 def is_isogram(word):
     """Checks whether the given word is an isogram. An isogram is a word in which no letter occurs
     more than once.
 
-    :param word: The word to be checked
+    :param word: A word to be checked
     :type word: str
     :return: True if the word is an isogram, otherwise False
     :rtype: bool
@@ -69,7 +68,7 @@ def is_pangram(word):
     """Checks whether the given word is a pangram. A pangram is a sentence that contains every
     letter of the alphabet at least once.
 
-    :param word: The sentence to be checked
+    :param word: A sentence to be checked
     :type word: str
     :return: True if the sentence is a pangram, otherwise False
     :rtype: bool
@@ -78,9 +77,7 @@ def is_pangram(word):
     alphabet = set("abcdefghijklmnopqrstuvwxyz")
     copy_str = word.lower()
     copy_str = copy_str.strip()
-    if set(copy_str) >= alphabet:
-        return True
-    return False
+    return set(copy_str) >= alphabet
 
 
 def is_anagram(word_one, word_two):
@@ -101,17 +98,15 @@ def is_anagram(word_one, word_two):
     copy_str_two = copy_str_two.strip()
     arr_one = list(copy_str_one)
     arr_two = list(copy_str_two)
-    if arr_one == arr_two:
-        return True
-    return False
+    return arr_one == arr_two
 
 
 def is_sublist(arr_one, arr_two):
     """Determines the relationship between two lists, checking if one is a sublist, superlist, equal, or unequal to the other.
 
-    :param arr_one: The first list to compare
+    :param arr_one: The first array/list to compare
     :type arr_one: list
-    :param arr_two: The second list to compare
+    :param arr_two: The second array/list to compare
     :type arr_two: list
     :return: A string describing the relationship between the two lists ('equal', 'sublist', 'superlist', or 'unequal')
     :rtype: str
@@ -144,7 +139,7 @@ def is_perfect_num(num):
     (aliquot sum). If the aliquot sum is less than, equal to, or greater than the number, it returns the
     respective classification.
 
-    :param num: The number to be classified
+    :param num: A number to be classified
     :type num: int
     :raises ValueError: If the input number is not a positive integer
     :return: 'Deficient' if the aliquot sum is less than the number, 'Perfect' if equal, and 'Abundant' if greater
@@ -169,7 +164,7 @@ def is_valid_isbn(isbn):
     """Checks if a given ISBN-10 number is valid by calculating its checksum. The ISBN should be 10 digits
     long, with an optional 'X' as the last digit to represent 10.
 
-    :param isbn: The ISBN-10 string, which may contain hyphens
+    :param isbn: An ISBN-10 string, which may contain hyphens
     :type isbn: str
     :return: True if the ISBN is valid, otherwise False
     :rtype: bool
@@ -187,48 +182,102 @@ def is_valid_isbn(isbn):
             elif d10.isdigit():
                 check_sum = sum(int(d) * w for d, w in zip(isbn[:-1], range(10, 0, -1)))
                 check_sum += int(d10)
-                if check_sum % 11 == 0:
-                    return True
-                return False
+                return check_sum % 11 == 0
             return False
         return False
     return False
 
 
-def is_paired(input_string):
+def is_paired(string):
     """Checks if all opening brackets ('[', '{', '(') in the input string are correctly paired
     with their respective closing brackets (']', '}', ')').
 
-    :param input_string: The string containing brackets to be checked
-    :type input_string: str
+    :param string: A string containing brackets to be checked
+    :type string: str
     :return: True if all brackets are correctly paired, otherwise False
     :rtype: bool
     """
 
     brackets = {'[': ']', '{': '}', '(': ')'}
-    stack = list()
-    for char in input_string:
+    stack = []
+    for char in string:
         if char in brackets.keys():
             stack.append(char)
-        elif char in brackets.values():
-            if (not stack) or (brackets[stack.pop()] != char):
-                return False
+        if char in brackets.values() and ((not stack) or (brackets[stack.pop()] != char)):
+            return False
     return len(stack) == 0
 
 
-def flatten_list_v1(input_list):
-    """This function takes a nested list as input and recursively extracts all non-list values from it, returning them
-    in a single, flattened list, version 1, e.g., given an input like [[[3], [4], [5]], [[0.775], [56]]], it will
-    produce the flattened list [3, 4, 5, 0.775, 56].
+def is_ragged_v1(arr):
+    """Determines whether a given nested array/list is ragged, i.e., whether its 
+    subarrays/sublists have inconsistent dimensions, version 1. For instance, 
+    for the input '[0, 1, [2, [3, 4, 5]]]', the function returns 'True'.
 
-    :param input_list: The nested list to be flattened
-    :type input_list: list
+    :param arr: An array/list to be checked for raggedness
+    :type arr: list
+    :return: A boolean indicating whether the given nested array/list is ragged
+    :rtype: bool
+    """
+
+    if not isinstance(arr, list):
+        return False
+    if not arr:
+        return False
+    first = arr[0]
+    for item in arr[1:]:
+        if isinstance(item, list) != isinstance(first, list):
+            return True
+    if isinstance(first, list):
+        for item in arr:
+            if is_ragged_v1(item):
+                return True
+        if len({len(item) for item in arr}) > 1:
+            return True
+    return False
+
+
+def is_ragged_v2(arr):
+    """Determines whether a given nested array/list is ragged, i.e., whether its 
+    subarrays/sublists have inconsistent dimensions, version 2. For instance, 
+    for the input '[0, 1, [2, [3, 4, 5]]]', the function returns 'True'.
+
+    :param arr: An array/list to be checked for raggedness
+    :type arr: list
+    :return: A boolean indicating whether the given nested array/list is ragged
+    :rtype: bool
+    """
+
+    if not isinstance(arr, list):
+        return False
+    if not arr:
+        return False
+    first = arr[0]
+    for item in arr[1:]:
+        if isinstance(item, list) != isinstance(first, list):
+            return True
+    if isinstance(first, list):
+        n = len(arr)
+        for i in range(n):
+            if is_ragged_v2(arr[i]):
+                return True
+            if (i < n - 1) and (arr[i] != arr[i + 1]):
+                return True
+    return False
+
+
+def flatten_list_v1(arr):
+    """Takes a nested array/list as input and recursively extracts all non-array/list values from it, returning them
+    in a single, flattened array/list, version 1, e.g., given an input like [[[3], [4], [5]], [[0.775], [56]]], it will
+    produce the flattened array/list [3, 4, 5, 0.775, 56].
+
+    :param arr: An array/list to be flattened
+    :type arr: list
     :return: All extracted values
     :rtype: list
     """
 
-    result = list()
-    for item in input_list:
+    result = []
+    for item in arr:
         if item is None:
             continue
         elif isinstance(item, list):
@@ -238,19 +287,19 @@ def flatten_list_v1(input_list):
     return result
 
 
-def flatten_list_v2(input_list):
-    """This function takes a nested list as input and recursively extracts all non-list values from it, returning them
-    in a single, flattened list, version 2, e.g., given an input like [[[3], [4], [5]], [[0.775], [56]]], it will
-    produce the flattened list [3, 4, 5, 0.775, 56].
+def flatten_list_v2(arr):
+    """Takes a nested array/list as input and recursively extracts all non-array/list values from it, returning them
+    in a single, flattened array/list, version 2, e.g., given an input like [[[3], [4], [5]], [[0.775], [56]]], it will
+    produce the flattened array/list [3, 4, 5, 0.775, 56].
 
-    :param input_list: The nested list to be flattened
-    :type input_list: list
+    :param arr: An array/list to be flattened
+    :type arr: list
     :return: All extracted values
     :rtype: list
     """
 
-    result = list()
-    for item in input_list:
+    result = []
+    for item in arr:
         if (item is not None) and isinstance(item, list):
             result.extend(flatten_list_v2(item))
             continue
@@ -258,47 +307,169 @@ def flatten_list_v2(input_list):
     return result
 
 
-def get_dims_v1(input_list):
-    """This function computes and returns the dimensions of a given nested list, version 1, e.g., when provided with
+def get_dims_v1(arr):
+    """Computes and returns the dimensions of a given nested array/list, version 1, e.g., when provided with
     an input like [[[3], [5], [6]], [[4], [1], [0.7]]], it will yield the dimensions [2, 3, 1].
 
-    :param input_list: The nested list for which dimensions are to be determined
-    :type input_list: list
-    :return: An array of integers representing the dimensions of a given input
+    :param arr: An array/list for which dimensions are to be determined
+    :type arr: list
+    :return: An array/list of integers representing the dimensions of a given input
     :rtype: list
     """
 
-    dims = list()
-    dims.append(len(input_list))
-    for item in input_list:
+    dims = []
+    dims.append(len(arr))
+    for item in arr:
         if isinstance(item, list):
             dims.extend(get_dims_v1(item))
         break
     return dims
 
 
-def get_dims_v2(input_list):
-    """This function computes and returns the dimensions of a given nested list, version 2, e.g., when provided with
+def get_dims_v2(arr):
+    """Computes and returns the dimensions of a given nested array/list, version 2, e.g., when provided with
     an input like [[[3], [5], [6]], [[4], [1], [0.7]]], it will yield the dimensions [2, 3, 1].
 
-    :param input_list: The nested list for which dimensions are to be determined
-    :type input_list: list
-    :return: An array of integers representing the dimensions of a given input
+    :param arr: An array/list for which dimensions are to be determined
+    :type arr: list
+    :return: An array/list of integers representing the dimensions of a given input
     :rtype: list
     """
 
-    dims = list()
-    dims.append(len(input_list))
-    if isinstance(input_list[0], list):
-        dims.extend(get_dims_v2(input_list[0]))
+    dims = []
+    dims.append(len(arr))
+    if isinstance(arr[0], list):
+        dims.extend(get_dims_v2(arr[0]))
     return dims
+
+
+def get_dims_v3(arr):
+    """Computes and returns the dimensions of a given nested array/list, version 3, 
+    e.g., when provided with an input like [[[3], [5], [6]], [[4], [1], [0.7]]], 
+    it will yield the dimensions [2, 3, 1].
+
+    :param arr: An array/list for which dimensions are to be determined
+    :type arr: list
+    :return: An array/list of integers representing the dimensions of a given input
+    :rtype: list
+    """
+
+    if not isinstance(arr, list):
+        return []
+    if not arr:
+        return [0]
+    return [len(arr)] + get_dims_v3(arr[0])
+
+
+def extract_array_info_v1(arr):
+    """Simultaneously checks whether an array/list is ragged (jagged), then returns both
+    a boolean value, i.e., 'True' means ragged, and its dimensions. If it is 'False', 
+    which means it is not ragged, then an array/list of dimensions, version 1.
+    For example, for the input '[[[1, 2], [3, 4]], [[5, 6], [7, 8]]]', the function 
+    returns '([2, 2, 2], False)'; and for '[[1, 2], [3]]', it returns '([], True)'.
+
+    :param arr: An array/list to check whether it is ragged and for which dimensions are to be determined
+    :type arr: list
+    :return: A tuple of boolean value and array/list of integer values denoting dimensions
+    :rtype: tuple
+    """
+
+    if not isinstance(arr, list):
+        return [], False
+    if not arr:
+        return [0], False
+    n = len(arr)
+    first = arr[0]
+    for i in range(n):
+        if isinstance(arr[i], list) != isinstance(first, list):
+            return [], True
+    if not isinstance(first, list):
+        return False, [n]
+    for i in range(n):
+        if (i < n - 1) and (len(arr[i]) != len(arr[i + 1])):
+            return [], True
+    sub_shape, ragged = extract_array_info_v1(first)
+    if ragged:
+        return [], True
+    for item in arr[1:]:
+        _, item_ragged = extract_array_info_v1(item)
+        if item_ragged:
+            return [], True
+    return [n] + sub_shape, False
+
+
+def extract_array_info_v2(arr):
+    """Simultaneously checks whether an array/list is ragged (jagged), then returns both
+    a boolean value, i.e., 'True' means ragged, and its dimensions. If it is 'False', 
+    which means it is not ragged, then an array/list of dimensions, version 2.
+    For example, for the input '[[[1, 2], [3, 4]], [[5, 6], [7, 8]]]', the function 
+    returns '([2, 2, 2], False)'; and for '[[1, 2], [3]]', it returns '([], True)'.
+
+    :param arr: An array/list to check whether it is ragged and for which dimensions are to be determined
+    :type arr: list
+    :return: A tuple of boolean value and array/list of integer values denoting dimensions
+    :rtype: tuple
+    """
+
+    if not isinstance(arr, list):
+        return [], False
+    if not arr:
+        return [0], False
+    n = len(arr)
+    first = arr[0]
+    for item in arr:
+        if isinstance(item, list) != isinstance(first, list):
+            return [], True
+    if not isinstance(first, list):
+        return False, [n]
+    sub_shape, ragged = extract_array_info_v2(first)
+    if ragged:
+        return [], True
+    for item in arr[1:]:
+        item_shape, item_ragged = extract_array_info_v2(item)
+        if item_ragged or item_shape != sub_shape:
+            return [], True
+    return [n] + sub_shape, False
+
+
+def extract_array_info_v3(arr):
+    """Simultaneously checks whether an array/list is ragged (jagged), then returns both
+    a boolean value, i.e., 'True' means ragged, and its dimensions. If it is 'False', 
+    which means it is not ragged, then an array/list of dimensions, version 3.
+    For example, for the input '[[[1, 2], [3, 4]], [[5, 6], [7, 8]]]', the function 
+    returns '([2, 2, 2], False)'; and for '[[1, 2], [3]]', it returns '([], True)'.
+
+    :param arr: An array/list to check whether it is ragged and for which dimensions are to be determined
+    :type arr: list
+    :return: A tuple of boolean value and array/list of integer values denoting dimensions
+    :rtype: tuple
+    """
+
+    if not isinstance(arr, list):
+        return [], False
+    if not arr:
+        return [0], False
+    n = len(arr)
+    first = arr[0]
+    sub_shape, ragged = extract_array_info_v3(first)
+    for item in arr[1:]:
+        if isinstance(item, list) != isinstance(first, list):
+            return [], True
+        if not isinstance(first, list):
+            return False, [n]
+        if ragged:
+            return [], True
+        item_shape, item_ragged = extract_array_info_v3(item)
+        if item_ragged or item_shape != sub_shape:
+            return [], True
+    return [n] + sub_shape, False
 
 
 def base_converter_v1(num, base_num):
     """Converts a decimal number 'num' to its representation in a different base specified by 'base_num'
     using a recursive approach, version 1, e.g., 23 is 10111 in binary.
 
-    :param num: The decimal number to be converted to a different base
+    :param num: A decimal number to be converted to a different base
     :type num: int
     :param base_num: The base to which the 'num' should be converted (e.g., binary, octal, or hexadecimal)
     :type base_num: int
@@ -306,7 +477,7 @@ def base_converter_v1(num, base_num):
     :rtype: list
     """
 
-    remainder_list = list()
+    remainder_list = []
     quotient = num // base_num
     remainder = num % base_num
     remainder_list.append(remainder)
@@ -319,15 +490,15 @@ def base_converter_v2(num, base_num):
     """Converts a decimal number 'num' to its representation in a different base specified by 'base_num'
     using a recursive approach, version 2, e.g., 23 is 10111 in binary.
 
-    :param num: The decimal number to be converted to a different base
+    :param num: A decimal number to be converted to a different base
     :type num: int
-    :param base_num: The base to which the 'num' should be converted (e.g., binary, octal, or hexadecimal)
+    :param base_num: A base to which the 'num' should be converted (e.g., binary, octal, or hexadecimal)
     :type base_num: int
     :return: A list of remainders representing the converted number
     :rtype: list
     """
 
-    remainder_list = list()
+    remainder_list = []
     while num > 0:
         remainder = num % base_num
         remainder_list.append(remainder)
@@ -339,16 +510,16 @@ def rotate_v1(text, key):
     """Encrypts or decrypts a given text using a rotation (Caesar cipher) technique by shifting
     each letter by a specified key. Version 1 stores each character with its replacement in a list.
 
-    :param text: The text to be encrypted or decrypted
+    :param text: A text to be encrypted or decrypted
     :type text: str
-    :param key: The integer value to shift the letters by
+    :param key: An integer value to shift the letters by
     :type key: int
     :return: The original text and the encrypted/decrypted text
     :rtype: tuple
     """
 
     chars = "abcdefghijklmnopqrstuvwxyz"
-    enc_dec = list()
+    enc_dec = []
     for i in text:
         if i.isalpha():
             if i.isupper():
@@ -359,7 +530,7 @@ def rotate_v1(text, key):
             enc_dec.append((i, chars[rot_num]))
             continue
         enc_dec.append((i, i))
-    result_dec = str()
+    result_dec = ""
     for _, dec in enc_dec:
         result_dec += dec
     return text, result_dec
@@ -369,16 +540,16 @@ def rotate_v2(text, key):
     """Encrypts or decrypts a given text using a rotation (Caesar cipher) technique by shifting
     each letter by a specified key. Version 2 constructs the result directly in a string.
 
-    :param text: The text to be encrypted or decrypted
+    :param text: A text to be encrypted or decrypted
     :type text: str
-    :param key: The integer value to shift the letters by
+    :param key: An integer value to shift the letters by
     :type key: int
     :return: The original text and the encrypted/decrypted text
     :rtype: tuple
     """
 
     chars = "abcdefghijklmnopqrstuvwxyz"
-    result = str()
+    result = ""
     for i in text:
         if i.isalpha():
             if i.isupper():
@@ -395,11 +566,11 @@ def rotate_v2(text, key):
 
 
 def rebase(input_base, digits, output_base):
-    """Converts a number represented by a list of digits from an input base to an output base.
+    """Converts a number represented by an array/list of digits from an input base to an output base.
 
     :param input_base: The base of the input number (must be >= 2)
     :type input_base: int
-    :param digits: A list of digits representing the number in the input base
+    :param digits: An array/list of digits representing the number in the input base
     :type digits: list
     :param output_base: The base to convert the number to (must be >= 2)
     :type output_base: int
@@ -425,37 +596,37 @@ def rebase(input_base, digits, output_base):
     return remainder_list[::-1]
 
 
-def is_dominator_v1(arr_in):
-    """The dominator of an array is an element that occurs in more than half the size of array, version 1,
+def is_dominator_v1(arr):
+    """The dominator of an array/list is an element that occurs in more than half the size of array, version 1,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. This function returns the dominator of a given array
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array/list to check for the dominator
+    :type arr: list
     :return: The dominator value or not
     :rtype: int or bool
     """
 
-    arr_len = len(arr_in)
-    for val in arr_in:
-        val_count = arr_in.count(val)
+    arr_len = len(arr)
+    for val in arr:
+        val_count = arr.count(val)
         if val_count > (arr_len / 2):
-            return arr_in.index(val)
+            return arr.index(val)
     return False
 
 
-def is_dominator_v2(arr_in):
+def is_dominator_v2(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 2,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. This function returns the dominator of a given array
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: The dominator value or not
     :rtype: int or bool
     """
 
-    arr = array('i', arr_in)
+    arr = array('i', arr)
     arr_len = len(arr)
     for index, val in enumerate(arr):
         val_count = arr.count(val)
@@ -464,37 +635,37 @@ def is_dominator_v2(arr_in):
     return False
 
 
-def is_dominator_v3(arr_in):
+def is_dominator_v3(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 3,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. This function returns the dominator of a given array
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: The dominator value or not
     :rtype: int or bool
     """
 
-    counter = Counter(arr_in)
+    counter = Counter(arr)
     most_count = counter.most_common(1)[0]
     arr_len = len(list(counter.elements()))
     if most_count[1] > (arr_len / 2):
-        return arr_in.index(most_count[0])
+        return arr.index(most_count[0])
     return False
 
 
-def is_dominator_v4(arr_in):
+def is_dominator_v4(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 4,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. This function returns the dominator of a given array
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: The dominator value or not
     :rtype: numpy.ndarray or bool
     """
 
-    arr = np.array(arr_in, dtype=np.int64)
+    arr = np.asarray(arr, dtype=np.int64)
     arr_len = arr.size
     for val in np.nditer(arr):
         val_count = np.isin(arr, val).sum()
@@ -503,18 +674,18 @@ def is_dominator_v4(arr_in):
     return False
 
 
-def is_dominator_v5(arr_in):
+def is_dominator_v5(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 5,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. This function returns the dominator of a given array
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: The dominator value or not
     :rtype: int or bool
     """
 
-    arr = np.array(arr_in, dtype=np.int64)
+    arr = np.asarray(arr, dtype=np.int64)
     arr_len = arr.size
     uni, cou = np.unique(arr, return_counts=True)
     val = cou.max()
@@ -524,100 +695,100 @@ def is_dominator_v5(arr_in):
     return False
 
 
-def _index_at(val, arr_in):
-    for i in range(len(arr_in)):
-        if arr_in[i] == val:
+def _index_at(val, arr):
+    for i in range(len(arr)):
+        if arr[i] == val:
             yield i
 
 
-def index_of_v1(arr_in):
+def index_of_v1(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 1,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. The function returns a list of indices of the dominator
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: Array of indices of the dominator in the original array
     :rtype: list or bool
     """
 
-    arr_len = len(arr_in)
+    arr_len = len(arr)
     for i in range(arr_len):
-        val_count = arr_in.count(arr_in[i])
+        val_count = arr.count(arr[i])
         if val_count > (arr_len / 2):
-            return [j for j in _index_at(arr_in[i], arr_in)]
+            return [j for j in _index_at(arr[i], arr)]
     return False
 
 
-def index_of_v2(arr_in):
+def index_of_v2(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 2,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. The function returns a list of indices of the dominator
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: Array of indices of the dominator in the original array
     :rtype: list or bool
     """
 
-    arr_len = len(arr_in)
-    for val in arr_in:
-        val_count = arr_in.count(val)
+    arr_len = len(arr)
+    for val in arr:
+        val_count = arr.count(val)
         if val_count > (arr_len / 2):
-            return [i for i in (j for j in range(arr_len) if arr_in[j] == val)]
+            return [i for i in (j for j in range(arr_len) if arr[j] == val)]
     return False
 
 
-def index_of_v3(arr_in):
+def index_of_v3(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 3,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. The function returns a list of indices of the dominator
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: Array of indices of the dominator in the original array
     :rtype: list or bool
     """
 
-    arr_len = len(arr_in)
-    for val in arr_in:
-        val_count = arr_in.count(val)
+    arr_len = len(arr)
+    for val in arr:
+        val_count = arr.count(val)
         if val_count > (arr_len / 2):
-            return [i for i in (j[0] for j in enumerate(arr_in) if j[1] == val)]
+            return [i for i in (j[0] for j in enumerate(arr) if j[1] == val)]
     return False
 
 
-def index_of_v4(arr_in):
+def index_of_v4(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 4,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. The function returns a list of indices of the dominator
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: Array of indices of the dominator in the original array
     :rtype: list or bool
     """
 
-    arr_len = len(arr_in)
-    for val in arr_in:
-        val_count = arr_in.count(val)
+    arr_len = len(arr)
+    for val in arr:
+        val_count = arr.count(val)
         if val_count > (arr_len / 2):
-            return [i[0] for i in filter(lambda j: j[1] == val, enumerate(arr_in))]
+            return [i[0] for i in filter(lambda j: j[1] == val, enumerate(arr))]
     return False
 
 
-def index_of_v5(arr_in):
+def index_of_v5(arr):
     """The dominator of an array is an element that occurs in more than half the size of array, version 5,
     e.g., 7 of [1, 2, 7, 7, 3, 7, 7, 7, 7, 4, 5, 6, 7]. The function returns a list of indices of the dominator
     if it exists. Otherwise, it returns False.
 
-    :param arr_in: Input array to check for the dominator
-    :type arr_in: list
+    :param arr: Input array to check for the dominator
+    :type arr: list
     :return: Array of indices of the dominator in the original array
     :rtype: list or bool
     """
 
-    arr = np.array(arr_in, dtype=np.int64)
+    arr = np.asarray(arr, dtype=np.int64)
     arr_len = arr.size
     uni, cou = np.unique(arr, return_counts=True)
     val = cou.max()
@@ -711,38 +882,38 @@ def powerset(arr):
     return total_part
 
 
-def prime_check_v1(number=2):
+def prime_check_v1(num=2):
     """Function to check whether a number is prime, version 1.
 
-    :param number: Positive integer to check whether it is prime, defaults to 2
-    :type number: int
+    :param num: Positive integer to check whether it is prime, defaults to 2
+    :type num: int
     :return: Boolean that is True if the number is prime, and False otherwise
     :rtype: bool
     """
 
-    if number == 2:
+    if num == 2:
         return True
     else:
-        for i in range(2, number):
-            if number % i == 0:
+        for i in range(2, num):
+            if num % i == 0:
                 return False
     return True
 
 
-def prime_check_v2(number=2):
+def prime_check_v2(num=2):
     """Function to check whether a number is prime, version 2.
 
-    :param number: Positive integer to check whether it is prime, defaults to 2
-    :type number: int
+    :param num: Positive integer to check whether it is prime, defaults to 2
+    :type num: int
     :return: Boolean that is True if the number is prime, and False otherwise
     :rtype: bool
     """
 
-    if number == 2:
+    if num == 2:
         return True
     else:
-        for i in range(2, isqrt(number) + 1):
-            if number % i == 0:
+        for i in range(2, isqrt(num) + 1):
+            if num % i == 0:
                 return False
     return True
 
@@ -755,7 +926,7 @@ def prime_generator():
     :rtype: A generator object
     """
 
-    primes_dict = dict()
+    primes_dict = {}
     i = 1
     num = 2
     while True:
@@ -766,157 +937,152 @@ def prime_generator():
         num += 1
 
 
-def is_prime(number=2):
+def is_prime(num=2):
     """Primality test using 6k+-1 optimization.
 
-    :param number: Positive integer to check whether it is prime, defaults to 2
-    :type number: int
+    :param num: Positive integer to check whether it is prime, defaults to 2
+    :type num: int
     :return: Boolean that is True if the number is prime, and False otherwise
     :rtype: bool
     """
 
-    if number <= 3:
-        return number > 1
-    elif number % 2 == 0 or number % 3 == 0:
+    if num <= 3:
+        return num > 1
+    elif num % 2 == 0 or num % 3 == 0:
         return False
     else:
         i = 5
-        while i ** 2 <= number:
-            if number % i == 0 or number % (i + 2) == 0:
+        while i ** 2 <= num:
+            if num % i == 0 or num % (i + 2) == 0:
                 return False
             i += 6
     return True
 
 
-def primes(number=2):
+def primes(num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method.
 
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: numpy.ndarray
     """
 
-    p = np.ones((number,), dtype=bool)
+    p = np.ones((num,), dtype=bool)
     p[0] = False
     p[1] = False
-    for i in range(2, int(number ** 0.5) + 1):
+    for i in range(2, int(num ** 0.5) + 1):
         if p[i]:
             p[i * i::i] = False
     return np.where(p)[0]
 
 
-def prime_list_v1(number=2):
+def prime_list_v1(num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method, version 1.
 
     --------------------------------------------------------------------------------------------------------------------------------------------------------------
     REFERENCE: https://github.com/mCodingLLC/VideosSampleCode/blob/master/videos/014_finding_primes_in_python_with_the_sieve_of_eratosthenes/sieve_eratosthenes.py
     --------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: list
     """
 
-    prime_check = [True] * number
+    prime_check = [True] * num
     prime_check[0] = False
     prime_check[1] = False
-    for i in range(2, isqrt(number) + 1):
+    for i in range(2, isqrt(num) + 1):
         if prime_check[i]:
-            for j in range(i * i, number, i):
+            for j in range(i * i, num, i):
                 prime_check[j] = False
-    return [i for i in range(number) if prime_check[i]]
+    return [i for i in range(num) if prime_check[i]]
 
 
-def prime_list_v2(number=2):
+def prime_list_v2(num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method, version 2.
 
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: list
     """
 
-    result = list(range(2, number + 1))
-    if number == 2:
+    result = list(range(2, num + 1))
+    if num == 2:
         return result
     else:
-        for i in range(2, number + 1):
-            for j in range(2, number + 1):
-                if i * j <= number and i * j in result:
+        for i in range(2, num + 1):
+            for j in range(2, num + 1):
+                if i * j <= num and i * j in result:
                     result.remove(i * j)
                 else:
                     continue
     return result
 
 
-def prime_list_v3(number=2):
+def prime_list_v3(num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method, version 3.
 
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: list
     """
 
-    result = list(range(2, number + 1))
-    if number == 2:
-        return result
-    elif number == 3:
+    result = list(range(2, num + 1))
+    if num == 2 or num == 3:
         return result
     else:
-        for i in range(2, number + 1):
+        for i in range(2, num + 1):
             for j in range(2, isqrt(i) + 1):
                 if i % j == 0 and i in result:
                     result.remove(i)
     return result
 
 
-def prime_list_v4(func, number=2):
+def prime_list_v4(func, num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method, version 4.
 
     :param func: Primality test criterion to apply on each candidate
     :type func: A callable object
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: list
     """
 
-    result = list(range(2, number + 1))
-    if number == 2:
-        return result
-    elif number == 3:
+    result = list(range(2, num + 1))
+    if num == 2 or num == 3:
         return result
     else:
-        for i in range(2, number + 1):
+        for i in range(2, num + 1):
             for j in range(2, isqrt(i) + 1):
-                if func(j):
-                    if i % j == 0 and i in result:
-                        result.remove(i)
+                if func(j) and i % j == 0 and i in result:
+                    result.remove(i)
     return result
 
 
-def prime_list_v5(func, number=2):
+def prime_list_v5(func, num=2):
     """Function returns a list of prime numbers by 'Sieve of Eratosthenes' method, version 5.
 
     :param func: Primality test criterion to apply on each candidate
     :type func: A callable object
-    :param number: Positive integer up to which prime numbers are found, defaults to 2
-    :type number: int
+    :param num: Positive integer up to which prime numbers are found, defaults to 2
+    :type num: int
     :return: List of numbers that are prime
     :rtype: list
     """
 
     result = [2]
-    if number == 2:
+    if num == 2:
         return result
-    elif number == 3:
+    elif num == 3:
         result.insert(0, 3)
         return result
     else:
-        for i in range(2, number + 1):
+        for i in range(2, num + 1):
             if func(i):
                 result.insert(0, i)
     return result
